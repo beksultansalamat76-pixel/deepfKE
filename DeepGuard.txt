@@ -1,0 +1,70 @@
+Deep Guard - React Native (expo) App
+· typescript
+// DeepGuard — React Native (Expo) single-file example
+import os
+
+
+app = Flask(__name__)
+UPLOAD_DIR = './uploads'
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+
+# Load your pretrained models here (pseudocode):
+# xception_model = load_xception(...)
+# swin_model = load_swin(...)
+# timesformer_model = load_timesformer(...)
+# av_model = load_av_transformer(...)
+
+
+@app.route('/api/detect', methods=['POST'])
+def detect():
+    # Save uploaded file
+    file = request.files.get('file')
+    model_choice = request.form.get('model', 'ensemble')
+    if file is None:
+        return 'No file', 400
+    filename = secure_filename(file.filename)
+    path = os.path.join(UPLOAD_DIR, filename)
+    file.save(path)
+
+
+    # Run inference (pseudocode):
+    # For images: run image models; for video: extract frames or use timesformer
+    # predictions = {
+    #   'xception': run_xception(path),
+    #   'swin': run_swin(path),
+    #   'timesformer': run_timesformer(path),
+    #   'av': run_av(path)
+    # }
+
+
+    # For demo, return mocked results
+    mock_preds = {'xception': 0.12, 'swin': 0.08, 'timesformer': 0.15, 'av': 0.10}
+    if model_choice == 'ensemble' or model_choice == '':
+        # simple ensemble: average scores
+        avg = sum(mock_preds.values()) / len(mock_preds)
+        label = 'fake' if avg > 0.5 else 'real'
+        return jsonify({'model': 'ensemble', 'predictions': mock_preds, 'score': avg, 'label': label, 'explain': 'Mocked response'})
+    else:
+        score = mock_preds.get(model_choice, 0.0)
+        label = 'fake' if score > 0.5 else 'real'
+        return jsonify({'model': model_choice, 'predictions': mock_preds, 'score': score, 'label': label})
+
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=8000, debug=True)
+*/
+
+
+/*
+Notes and recommendations:
+1) Heavy models should live on a secured server (GPU). Mobile client should only upload small chunks or thumbnails if privacy/speed needed.
+2) For on-device inference, export a lightweight XceptionNet to TensorFlow Lite and run with tflite-react-native — but expect lower accuracy.
+3) Use HTTPS and authentication. Rate-limit uploads and validate media sizes.
+4) For TimeSformer: extract 16-64 frames uniformly and send either video or zipped frames to the server.
+5) AV-Transformer needs audio: ensure the server extracts audio track and runs audio model.
+6) Provide user-facing explainability (which model flagged and why) and a confidence score.
+
+
+This single-file example is a starting point. For a production app you'll want a modular client, background upload queue, retry logic, and a robust backend serving the chosen ML models with batching and caching.
+*/
